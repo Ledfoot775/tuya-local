@@ -3,6 +3,10 @@ products:
   - id: adtpe6mnmsp2loqc
     manufacturer: Inkbird
     model: INT-12I-BW
+
+# Probe 1 is the black probe, with an ambient sensor
+# Probe 2 is the white probe, without one
+
 entities:
   - entity: sensor
     name: Probe 1 temperature
@@ -73,7 +77,7 @@ entities:
         name: sensor
         class: measurement
         optional: true
-        mask: "0000000000FFFF00000000"  # bytes 4 and 5
+        mask: "00000000FFFF0000000000"  # bytes 5 and 6
         mask_signed: true
         endianness: little
         unit: C
@@ -95,35 +99,23 @@ entities:
             value: false
           - value: true
   - entity: sensor
-    name: Probe 2 ambient temperature
+    name: Base temperature
     class: temperature
+    category: diagnostic
     dps:
       - id: 109
         type: base64
         name: sensor
         class: measurement
         optional: true
-        mask: "000000FFFF000000000000"  # bytes 6 and 7
-        mask_signed: true
+        mask: "00FFFF0000000000000000"  # bytes 8 and 9
         endianness: little
-        unit: C
+        unit: F
         mapping:
           # No reading
-          - dps_val: 32766
-            value: null
           - dps_val: 32767
             value: null
-          - dps_val: -32768
-            value: null
           - scale: 10
-      - id: 131
-        type: bitfield
-        name: available
-        optional: true
-        mapping:
-          - dps_val: 131072  # in the base
-            value: false
-          - value: true
   - entity: sensor
     class: battery
     category: diagnostic
@@ -133,6 +125,7 @@ entities:
         name: sensor
         class: measurement
         optional: true
+        force: true
         mask: "000000FF"
         endianness: little
         unit: "%"
@@ -150,6 +143,7 @@ entities:
         name: sensor
         class: measurement
         optional: true
+        force: true
         mask: "0000FF00"
         endianness: little
         unit: "%"
@@ -167,6 +161,7 @@ entities:
         name: sensor
         class: measurement
         optional: true
+        force: true
         mask: "00FF0000"
         endianness: little
         unit: "%"
@@ -253,3 +248,4 @@ entities:
         type: string
         name: sensor
         optional: true
+        force: true
